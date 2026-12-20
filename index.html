@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111318"><title>Поиск по скриншотам</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,-apple-system,Segoe UI,sans-serif;background:#101116;color:#f2f2f5}*{box-sizing:border-box}body{margin:0;padding:24px 14px 48px}.wrap{max-width:760px;margin:auto}h1{font-size:clamp(26px,6vw,38px);margin:8px 0}p{color:#a7a8b3;line-height:1.5}.tag{color:#a99aff;font-size:12px;letter-spacing:.12em;font-weight:700}.panel{background:#1a1b23;border:1px solid #30313d;border-radius:18px;padding:18px;margin:18px 0}.upload{display:flex;align-items:center;gap:12px;border:1px dashed #666477;border-radius:14px;padding:18px;cursor:pointer}.upload b{display:block}.upload small{color:#a7a8b3}.plus{font-size:28px;color:#b5a7ff}button{border:0;border-radius:12px;background:#a99aff;color:#171421;font-weight:700;padding:13px 18px;font-size:15px;cursor:pointer}button:disabled{opacity:.45;cursor:wait}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.status{color:#c6c2d8;font-size:14px;min-height:22px;margin-top:12px}.result{display:grid;grid-template-columns:110px 1fr;gap:14px;border-top:1px solid #333442;padding:14px 0}.result img{width:110px;height:85px;object-fit:contain;background:#0c0d11;border-radius:8px}.num{font-size:18px;font-weight:800}.score{color:#aaa;font-size:12px}.muted{color:#a7a8b3;font-size:13px}.hide{display:none!important}input[type=file]{display:none}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body><main class="wrap">
+<div class="tag">ЛОКАЛЬНАЯ БАЗА · 53 СКРИНШОТА</div><h1>Поиск по скриншотам</h1>
+<p>Один раз загрузи ZIP-архив с исходными скриншотами. Сайт распознает текст и сохранит базу в этом браузере. Затем прикрепляй фото вопроса — поиск покажет наиболее похожие скриншоты.</p>
+<section class="panel">
+<h3>1. База скриншотов</h3>
+<label class="upload" for="archive"><span class="plus">＋</span><span><b>Загрузить ZIP-архив</b><small>Архив с PNG/JPG изображениями</small></span></label>
+<input id="archive" type="file" accept=".zip,application/zip">
+<div class="row"><button id="build">Распознать и сохранить базу</button><button id="clear" type="button">Сбросить базу</button></div>
+<div class="status" id="buildStatus">База ещё не загружена.</div>
+</section>
+<section class="panel">
+<h3>2. Найти вопрос</h3>
+<label class="upload" for="question"><span class="plus">＋</span><span><b>Прикрепить фотографию вопроса</b><small>JPG, PNG или WebP</small></span></label>
+<input id="question" type="file" accept="image/*">
+<div class="row"><button id="search" disabled>Найти совпадения</button></div>
+<div class="status" id="searchStatus"></div><div id="results"></div>
+</section>
+<p class="muted">Распознавание выполняется в браузере через Tesseract.js. Изображения и индекс сохраняются локально на устройстве. Для другого браузера или устройства базу нужно загрузить повторно.</p>
+</main>
+<script>
+const DB='screen-search-v1', STORE='items';let archiveFile=null,questionFile=null,worker=null,items=[];
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function allItems(){const db=await openDB();return new Promise((ok,no)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function saveItems(list){const db=await openDB();return new Promise((ok,no)=>{const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE);s.clear();list.forEach(x=>s.put(x));tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
+async function clearItems(){const db=await openDB();return new Promise((ok,no)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).clear();tx.oncomplete=ok;tx.onerror=()=>no(tx.error)})}
+function normalize(s){return (s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/gi,' ').trim().split(/\s+/).filter(w=>w.length>1)}
+function similarity(a,b){const A=new Set(normalize(a)),B=new Set(normalize(b));if(!A.size||!B.size)return 0;let hit=0;for(const w of A)if(B.has(w))hit++;return hit/Math.sqrt(A.size*B.size)}
+async function getWorker(){if(!worker){worker=await Tesseract.createWorker('rus+eng',1,{logger:m=>{if(m.status==='recognizing text')$('buildStatus').textContent='Распознавание: '+Math.round((m.progress||0)*100)+'%'}})}return worker}
+$('archive').onchange=e=>{archiveFile=e.target.files[0];$('buildStatus').textContent=archiveFile?'Выбран архив: '+archiveFile.name:''};
+$('question').onchange=e=>{questionFile=e.target.files[0];$('searchStatus').textContent=questionFile?'Вопрос выбран: '+questionFile.name:''};
+$('build').onclick=async()=>{if(!archiveFile){$('buildStatus').textContent='Сначала выбери ZIP-архив.';return}const btn=$('build');btn.disabled=true;try{$('buildStatus').textContent='Открываю архив…';const zip=await JSZip.loadAsync(archiveFile);const files=Object.values(zip.files).filter(f=>!f.dir&&/\.(png|jpe?g|webp)$/i.test(f.name));if(!files.length)throw Error('В ZIP не найдены изображения PNG/JPG/WebP.');const ocr=await getWorker(),out=[];for(let i=0;i<files.length;i++){const blob=await files[i].async('blob');$('buildStatus').textContent='Скриншот '+(i+1)+' из '+files.length+': распознаю текст…';let text='';try{text=(await ocr.recognize(blob)).data.text||''}catch(e){}const name=files[i].name.split('/').pop();const match=name.match(/(\d+)/);out.push({id:name,name,num:match?Number(match[1]):i+1,text,blob});}await saveItems(out);items=out;$('buildStatus').textContent='Готово: сохранено '+out.length+' скриншотов. Теперь можно искать.';$('search').disabled=false}catch(e){$('buildStatus').textContent='Ошибка: '+e.message}finally{btn.disabled=false}};
+$('clear').onclick=async()=>{await clearItems();items=[];$('search').disabled=true;$('buildStatus').textContent='База очищена.';$('results').innerHTML=''};
+$('search').onclick=async()=>{if(!questionFile){$('searchStatus').textContent='Сначала прикрепи фотографию вопроса.';return}const btn=$('search');btn.disabled=true;try{items=await allItems();if(!items.length)throw Error('Сначала загрузи ZIP и создай базу.');const ocr=await getWorker();$('searchStatus').textContent='Распознаю вопрос…';const q=(await ocr.recognize(questionFile)).data.text||'';if(!q.trim())throw Error('Не удалось распознать текст. Попробуй более чёткое фото.');const ranked=items.map(x=>({...x,score:similarity(q,x.text)})).sort((a,b)=>b.score-a.score).slice(0,8);$('searchStatus').textContent='Текст вопроса: '+q.trim().slice(0,240);$('results').innerHTML=ranked.map(x=>'<div class="result"><img src="'+URL.createObjectURL(x.blob)+'"><div><div class="num">Скриншот №'+x.num+'</div><div class="score">Совпадение: '+Math.round(x.score*100)+'%</div><div class="muted">'+(x.text||'Текст не распознан').slice(0,260).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div></div></div>').join('')}catch(e){$('searchStatus').textContent='Ошибка: '+e.message}finally{btn.disabled=false}};
+(async()=>{try{items=await allItems();if(items.length){$('buildStatus').textContent='В этой базе уже сохранено '+items.length+' скриншотов.';$('search').disabled=false}}catch(e){}})();
+</script></body></html>
