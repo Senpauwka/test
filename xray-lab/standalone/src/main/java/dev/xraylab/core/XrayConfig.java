@@ -34,6 +34,15 @@ public final class XrayConfig {
         rules = new ArrayList<>(value);
     }
 
+    void validate() {
+        if (schema != CURRENT_SCHEMA) throw new IllegalArgumentException("Unsupported config schema: " + schema);
+        if (renderDistance < 4 || renderDistance > 128) throw new IllegalArgumentException("Invalid renderDistance");
+        if (!Float.isFinite(opacity) || opacity < 0.05f || opacity > 1.0f)
+            throw new IllegalArgumentException("Invalid opacity");
+        if (rules == null || rules.size() > 512 || rules.stream().anyMatch(java.util.Objects::isNull))
+            throw new IllegalArgumentException("Invalid block rules");
+    }
+
     public boolean shouldHighlight(String clientObservedBlockId) {
         if (!enabled || clientObservedBlockId == null) return false;
         return rules.stream().anyMatch(rule -> rule.matches(clientObservedBlockId));
