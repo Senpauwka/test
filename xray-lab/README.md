@@ -5,12 +5,21 @@ This directory is an isolated workspace for the Xray feature and authorized serv
 ## Current status
 
 - [x] Confirmed that the existing `test` repository is the screenshot-search project.
+- [x] Recorded the server target as Minecraft **1.21.11** (user-confirmed).
+- [ ] Identify the exact AntiXray plugin build: the screenshot only shows the display name, not its author/version/JAR filename.
 - [x] Checked the published Chaos Client feature list: Xray is not currently listed as an implemented module.
 - [ ] Inspect the active Chaos Client source branch and the exact Minecraft target before implementation.
 - [ ] Implement a configurable visual Xray module in the appropriate Chaos Client version project.
 - [ ] Build and test the module in a local single-player world.
 - [ ] Run the controlled anti-Xray test matrix below on the owner's server.
 - [ ] Record server configuration, expected result, observed result, and logs for each test.
+
+## Confirmed test environment
+
+- Minecraft server: **1.21.11** (user-confirmed).
+- Plugin list screenshot shows **AntiXray** and **CheatCheck**.
+- The screenshot does not reveal the AntiXray plugin's author, version, or JAR filename. Several unrelated Bukkit/Paper plugins use similar names, so do not assume which implementation is installed.
+- Before tuning the test matrix, record the exact JAR filename from the server's `plugins/` directory and the plugin version from `/plugins`, `/version`, startup log, or plugin info command.
 
 ## Feature scope
 
