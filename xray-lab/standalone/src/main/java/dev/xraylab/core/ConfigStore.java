@@ -2,6 +2,7 @@ package dev.xraylab.core;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -14,6 +15,8 @@ public final class ConfigStore {
     private ConfigStore() {}
 
     public static void save(Path path, XrayConfig config) throws IOException {
+        if (config == null) throw new IllegalArgumentException("config must not be null");
+        config.validate();
         Path parent = path.toAbsolutePath().getParent();
         if (parent != null) Files.createDirectories(parent);
         Path temp = path.resolveSibling(path.getFileName() + ".tmp");
@@ -28,9 +31,13 @@ public final class ConfigStore {
 
     public static XrayConfig load(Path path) throws IOException {
         if (!Files.exists(path)) return new XrayConfig();
-        XrayConfig config = GSON.fromJson(Files.readString(path, StandardCharsets.UTF_8), XrayConfig.class);
-        if (config == null || config.schema() != XrayConfig.CURRENT_SCHEMA)
-            throw new IOException("Unsupported or invalid Xray Lab config schema");
-        return config;
+        try {
+            XrayConfig config = GSON.fromJson(Files.readString(path, StandardCharsets.UTF_8), XrayConfig.class);
+            if (config == null) throw new IOException("Config file is empty or invalid");
+            config.validate();
+            return config;
+        } catch (JsonParseException | IllegalArgumentException exception) {
+            throw new IOException("Could not load Xray Lab config: " + exception.getMessage(), exception);
+        }
     }
 }
