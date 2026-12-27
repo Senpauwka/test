@@ -9,10 +9,16 @@ Targeted client adapter for Minecraft Java 1.21.11.
 
 Build from this directory with `gradle build`.
 
-The first milestone registers a client-only keybind (**X**) and an on-screen status message. It verifies Fabric metadata, entrypoint and input integration. It is not yet a complete block overlay and is not a finished Xray feature.
+## Current milestone
+- Client-only Fabric entrypoint and **X** keybind.
+- ON/OFF status message in the action bar.
+- Toggle preference is loaded at startup and saved to `.minecraft/config/xraylab.properties`.
+- Config read/write failures fall back safely and are reported to stderr.
+
+This is still an integration smoke milestone, not a complete block overlay or finished Xray feature. It does not retrieve server-hidden block states.
 
 ## Next
 - Verify this pinned target in CI.
-- Add a block-visualization renderer using the 1.21.11 world-render API.
+- Add a block-visualization renderer that consumes only block states already present on the client.
 - Connect the renderer to the shared block-rule/config model.
 - Add configuration UI and lifecycle tests.
