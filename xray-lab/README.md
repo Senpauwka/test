@@ -1,73 +1,75 @@
-# Chaos Client — Xray Lab
+# Xray Lab — standalone Minecraft research project
 
-This directory is an isolated workspace for the Xray feature and authorized server-side anti-Xray validation. It does not modify the existing screenshot-search application or its 53-image archive.
+This is an independent project. It is **not part of Chaos Client**, does not depend on Chaos Client source code, and will be built and versioned separately.
 
-## Current status
+The existing screenshot-search website and its 53-image archive remain untouched.
 
-- [x] Confirmed that the existing `test` repository is the screenshot-search project.
-- [x] Recorded the server target as Minecraft **1.21.11** (user-confirmed).
-- [ ] Identify the exact AntiXray plugin build: the screenshot only shows the display name, not its author/version/JAR filename.
-- [x] Checked the published Chaos Client feature list: Xray is not currently listed as an implemented module.
-- [ ] Inspect the active Chaos Client source branch and the exact Minecraft target before implementation.
-- [ ] Implement a configurable visual Xray module in the appropriate Chaos Client version project.
-- [ ] Build and test the module in a local single-player world.
-- [ ] Run the controlled anti-Xray test matrix below on the owner's server.
-- [ ] Record server configuration, expected result, observed result, and logs for each test.
+## Target environment
 
-## Confirmed test environment
+- Minecraft server: **1.21.11** (confirmed by the owner).
+- Server plugin list screenshot includes **AntiXray** and **CheatCheck**.
+- Exact AntiXray implementation and version: **not yet identified**. The display name alone is insufficient to identify the plugin.
+- Client loader/build target: to be selected after confirming the intended client profile and current 1.21.11 mod-loader availability.
 
-- Minecraft server: **1.21.11** (user-confirmed).
-- Plugin list screenshot shows **AntiXray** and **CheatCheck**.
-- The screenshot does not reveal the AntiXray plugin's author, version, or JAR filename. Several unrelated Bukkit/Paper plugins use similar names, so do not assume which implementation is installed.
-- Before tuning the test matrix, record the exact JAR filename from the server's `plugins/` directory and the plugin version from `/plugins`, `/version`, startup log, or plugin info command.
+## Project goals
 
-## Feature scope
+1. Build a standalone client-side Xray visualization tool for a controlled test environment.
+2. Make block filters, colors, opacity, distance and render behavior configurable.
+3. Ensure safe lifecycle handling: disable rendering cleanly, restore normal view, and clear transient state on disconnect or dimension change.
+4. Build a repeatable validation workflow for the server's AntiXray configuration.
+5. Record reproducible evidence for each test and use it to improve server-side protection.
 
-The planned client module is a configurable block-visibility overlay for legitimate local testing. Initial settings:
+## Functional scope
 
-- Enable/disable Xray.
-- Select block categories (ores, storage blocks, custom block list).
+- Enable/disable overlay.
+- Configurable block allowlist (initially ores and storage blocks).
 - Per-block color and opacity.
-- Render distance / maximum display distance.
-- Reload block selections without restarting the game.
-- Restore normal rendering immediately when disabled or disconnected.
-- Persist settings locally.
+- Render-distance limit and performance safeguards.
+- In-game configuration screen.
+- Persistent local settings.
+- Debug mode that reports only client-visible block states and rendering decisions.
+- No dependency on Chaos Client.
 
-The module must not claim to reveal data the server never sends to the client. A client-side renderer cannot recover hidden block states from information it has not received.
+The tool can visualize block information available to the client. It cannot truthfully recover a server-side block state that the server never transmitted.
 
-## Anti-Xray validation
+## Security research boundary
 
-Use a private test world/server owned or administered by the tester. Keep the server configuration fixed during each test run and record the exact server software, version, anti-Xray settings, client version, and resource packs.
+This project supports authorized testing of the owner's server. It can investigate server configuration, client-visible data, chunk lifecycle behavior, and server-side detection telemetry. It does not implement stealth, anti-cheat evasion, packet manipulation to defeat obfuscation, or extraction of block states withheld by the server.
 
-For each test, record:
-1. Test ID and date.
-2. Server software/version and anti-Xray configuration.
-3. Client version and module build.
-4. Test area and block arrangement.
-5. Expected visibility.
-6. Actual visibility.
-7. Server-side log or diagnostic evidence.
-8. Pass/fail and notes.
+This boundary does not prevent rigorous testing: the test plan deliberately compares the server's authoritative world state, the client's received state, and the server's own detection/logging.
 
-### Test matrix
+## Anti-Xray test matrix
 
-| ID | Scenario | Expected defensive behavior |
+| ID | Scenario | Evidence to collect |
 |---|---|---|
-| AX-01 | Ordinary exposed ore | Visible normally; no false concealment |
-| AX-02 | Ore fully surrounded by stone | Hidden or replaced according to server policy |
-| AX-03 | Ore adjacent to air / cave opening | Behavior matches configured exposure rules |
-| AX-04 | Ore behind different host blocks | Consistent with configured replacement/obfuscation rules |
-| AX-05 | Chunk first load, then revisit | No unintended disclosure after chunk updates |
-| AX-06 | Mine/break nearby blocks | Updates do not expose protected block states unexpectedly |
-| AX-07 | Change dimension and return | Protection remains consistent |
-| AX-08 | Reconnect and revisit same chunks | No state leakage across sessions |
-| AX-09 | Compare client view with server-authoritative world state | Any discrepancy is explainable by configured anti-Xray behavior |
-| AX-10 | High-latency / rapid chunk loading | No transient disclosure beyond the server's intended policy |
+| AX-01 | Exposed ore | Client view and server world state |
+| AX-02 | Ore fully surrounded by stone | Whether the client receives an obfuscated state |
+| AX-03 | Ore beside air/cave opening | Result under configured exposure rules |
+| AX-04 | Ore behind different host blocks | Result for each configured replacement/obfuscation rule |
+| AX-05 | Initial chunk load and revisit | Client-visible state before and after revisit |
+| AX-06 | Nearby block break/update | Block-state updates and server logs |
+| AX-07 | Dimension change and return | State consistency after transition |
+| AX-08 | Disconnect/reconnect | State consistency across sessions |
+| AX-09 | Compare client view to server-authoritative state | False positives, false negatives, unexplained differences |
+| AX-10 | Rapid chunk loading / latency | Any unintended transient disclosure and relevant server logs |
 
-## Boundaries
+For every run, record server software/build, plugin JAR filename and version, plugin configuration, client build, test coordinates/seed in the private test world, and relevant logs. Do not publish sensitive production server credentials or player data.
 
-This lab is for validating a server you own or are authorized to test. It does not include stealth, anti-cheat evasion, packet manipulation to defeat server obfuscation, or methods for extracting block states that the server intentionally withholds.
+## Next implementation milestones
 
-## Project placement
+- [ ] Identify the exact AntiXray plugin (JAR filename, version, author/project link).
+- [ ] Confirm the client's intended mod loader/profile for Minecraft 1.21.11.
+- [ ] Create a standalone Gradle project under this directory.
+- [ ] Implement the visual overlay and configuration.
+- [ ] Build and run in a local test world.
+- [ ] Execute the anti-Xray matrix on the owner's server.
+- [ ] Publish build artifacts and test notes in this repository.
 
-The actual Minecraft implementation belongs in the matching Chaos Client source set (for example, the isolated Minecraft 1.19.0 project), then its source/build artifact and test notes can be mirrored or documented here. This repository remains the central test notebook without changing the existing screenshot-search page.
+## Repository layout
+
+```
+xray-lab/
+  README.md
+  TEST_RESULTS.md
+  standalone/       # independent mod source and build files (planned)
+```
