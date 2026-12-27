@@ -4,7 +4,8 @@ This matrix is intentionally conservative. A target is not supported merely beca
 
 | Minecraft family | Fabric | Forge | NeoForge | Status |
 |---|---|---|---|---|
-| 1.21.x (including server target 1.21.11) | Planned | Planned | Planned | Core only; no game adapter yet |
+| 1.21.11 | Building | Planned | Planned | Fabric adapter scaffold added; CI build not yet verified; no block renderer yet |
+| Other 1.21.x | Planned | Planned | Planned | Not started |
 | 1.20.x | Planned | Planned | Planned | Not started |
 | 1.19.x | Planned | Planned | N/A / assess per release | Not started |
 | 1.18.x and older | Assess | Assess | N/A / assess per release | Not started |
