@@ -9,7 +9,8 @@ The existing screenshot-search website and its 53-image archive remain untouched
 - Minecraft server: **1.21.11** (confirmed by the owner).
 - Server plugin list screenshot includes **AntiXray** and **CheatCheck**.
 - Exact AntiXray implementation and version: **not yet identified**. The display name alone is insufficient to identify the plugin.
-- Client loader/build target: to be selected after confirming the intended client profile and current 1.21.11 mod-loader availability.
+- Client platform: Minecraft Java Edition (the server uses Bukkit/Paper plugins).
+- Compatibility goal: a versioned family of builds across Minecraft Java versions and relevant client loaders, not one universal JAR. Exact version/loader coverage will be published as a tested matrix; unsupported combinations will be marked explicitly.
 
 ## Project goals
 
@@ -54,6 +55,20 @@ This boundary does not prevent rigorous testing: the test plan deliberately comp
 | AX-10 | Rapid chunk loading / latency | Any unintended transient disclosure and relevant server logs |
 
 For every run, record server software/build, plugin JAR filename and version, plugin configuration, client build, test coordinates/seed in the private test world, and relevant logs. Do not publish sensitive production server credentials or player data.
+
+## Multi-version compatibility strategy
+
+The goal is broad Minecraft Java Edition coverage, rather than claiming that one binary works on every release.
+
+- Maintain a shared feature specification and common configuration format.
+- Isolate Minecraft-version-specific rendering, block registry, input, and lifecycle adapters.
+- Separate loader integration (Fabric / NeoForge / Forge where technically supported) from the shared feature logic.
+- Build each supported version/loader combination independently.
+- Keep a compatibility table with one of: planned, building, build-verified, in-game-verified.
+- Do not label a target supported until its own build and in-game checks pass.
+- Prioritize version families in stages: modern releases first, then older release families based on API feasibility and demand.
+
+The server-side AntiXray test target remains 1.21.11. Client compatibility breadth does not imply that the server plugin behaves identically across server versions.
 
 ## Next implementation milestones
 
