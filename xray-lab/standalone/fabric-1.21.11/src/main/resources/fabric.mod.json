@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "xraylab",
+  "version": "${version}",
+  "name": "Xray Lab",
+  "description": "Standalone client-side block visualization research tool.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.xraylab.fabric.XrayLabClient"] },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
