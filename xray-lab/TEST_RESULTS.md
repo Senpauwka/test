@@ -1,21 +1,23 @@
 # Anti-Xray test results
 
-No tests have been run yet. Do not mark a scenario as passed until it has been executed on the authorized test server and supported by observations or logs.
+No test has been executed yet. Keep every result marked **Not run** until there is an actual test run and supporting evidence.
 
 ## Environment
 
+- Server Minecraft version: 1.21.11
+- Server software/build:
+- AntiXray plugin JAR filename:
+- AntiXray plugin version / author:
+- AntiXray configuration (attach sanitized copy):
+- CheatCheck version/configuration:
+- Client loader/profile:
+- Xray Lab build/commit:
+- Test world:
 - Date:
-- Server software and version:
-- Anti-Xray plugin/mod and version:
-- Anti-Xray configuration:
-- Minecraft client version:
-- Chaos Client build/commit:
-- Test world / area:
-- Tester:
 
 ## Results
 
-| Test ID | Expected result | Observed result | Evidence / log reference | Pass / fail | Notes |
+| Test ID | Expected result | Observed result | Evidence / log reference | Status | Notes |
 |---|---|---|---|---|---|
 | AX-01 | | | | Not run | |
 | AX-02 | | | | Not run | |
@@ -33,5 +35,5 @@ No tests have been run yet. Do not mark a scenario as passed until it has been e
 - Passed:
 - Failed:
 - Blocked:
-- Configuration changes made:
+- Configuration changes:
 - Follow-up work:
