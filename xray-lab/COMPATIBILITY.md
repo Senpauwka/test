@@ -4,7 +4,7 @@ This matrix is intentionally conservative. A target is not supported merely beca
 
 | Minecraft family | Fabric | Forge | NeoForge | Status |
 |---|---|---|---|---|
-| 1.21.11 | Building | Planned | Planned | Fabric adapter scaffold added; CI build not yet verified; no block renderer yet |
+| 1.21.11 | Build-verified | Planned | Planned | Fabric 1.21.11 adapter compiles in CI and produces an artifact; in-game test and block visualization are still pending |
 | Other 1.21.x | Planned | Planned | Planned | Not started |
 | 1.20.x | Planned | Planned | Planned | Not started |
 | 1.19.x | Planned | Planned | N/A / assess per release | Not started |
