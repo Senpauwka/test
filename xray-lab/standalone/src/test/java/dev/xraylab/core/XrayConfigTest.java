@@ -34,11 +34,9 @@ class XrayConfigTest {
         assertThrows(java.io.IOException.class, () -> ConfigStore.load(path));
     }
 
-    @Test void rejectsNullRuleListOnSave() {
+    @Test void rejectsNullRuleListAtAssignment() {
         XrayConfig config = new XrayConfig();
-        config.setRules(null);
-        assertThrows(IllegalArgumentException.class,
-            () -> ConfigStore.save(java.nio.file.Path.of("unused.json"), config));
+        assertThrows(IllegalArgumentException.class, () -> config.setRules(null));
     }
 
     @Test void savesAndLoadsConfig() throws Exception {
