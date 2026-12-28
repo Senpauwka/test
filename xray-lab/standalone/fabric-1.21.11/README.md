@@ -12,15 +12,22 @@ Build from this directory with `gradle build`.
 ## Current milestone
 - Client-only Fabric entrypoint and **X** keybind.
 - ON/OFF status message in the action bar.
-- Fabric adapter now compiles the shared loader-independent core directly.
-- Settings use the shared validated JSON model at `.minecraft/config/xraylab.json`.
-- Toggle state is persisted through `ConfigStore`; invalid or unreadable files fall back to safe defaults and are reported to stderr.
-- Shared block rules and render-distance/opacity validation are now available to the Fabric integration.
+- Shared loader-independent core is compiled into the adapter.
+- Settings use the validated JSON model at `.minecraft/config/xraylab.json`.
+- Toggle state is persisted through `ConfigStore`.
+- A world-render event draws colored block-boundary highlights for matching block states already present in the client world.
+- The scanner refreshes every 10 client ticks, uses a spherical scan, and caps the scan radius at 24 blocks and the highlight list at 4096 entries.
+- Highlight colors and alpha are read from shared block rules and opacity settings.
 
-This is still a configuration/integration milestone, not a complete block overlay. The adapter does not request, infer, or reconstruct block states that the server has not sent to the client.
+## Important behavior
+This is a client-observed block visualization tool, not a way to recover data hidden by server-side AntiXray. If the server sends an ore as stone/air or otherwise withholds its true state, this adapter has no true ore state to classify. No packet manipulation, server queries, or hidden-state reconstruction are used.
+
+## Verification status
+- CI compilation: tracked by the repository's Fabric 1.21.11 workflow.
+- In-game render verification: pending.
+- Performance and visual behavior with other render mods: pending.
 
 ## Next
-- Add the client-side visualization pass using the 1.21.11 Fabric world-render API.
-- Feed only client-observed block states through the shared block-rule model.
-- Add a small in-game settings screen and lifecycle cleanup.
-- Verify the artifact in an actual 1.21.11 Fabric client.
+- Add an in-game settings screen for rules, opacity, and scan distance.
+- Add lifecycle and world-change tests.
+- Verify visuals and performance in an actual 1.21.11 Fabric client.
