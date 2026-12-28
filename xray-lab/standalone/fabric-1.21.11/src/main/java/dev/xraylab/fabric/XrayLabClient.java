@@ -15,8 +15,7 @@ import java.nio.file.Path;
 
 /**
  * Fabric entrypoint. Settings are backed by the loader-independent core model.
- * The adapter only reads and writes client configuration; it does not request
- * or reconstruct block states that the server has not sent to the client.
+ * The adapter only classifies block states currently present in the client world.
  */
 public final class XrayLabClient implements ClientModInitializer {
     private static final Path CONFIG_PATH =
@@ -32,6 +31,8 @@ public final class XrayLabClient implements ClientModInitializer {
             "key.xraylab.toggle", GLFW.GLFW_KEY_X, KeyMapping.Category.MISC
         ));
 
+        BlockOverlayRenderer.register();
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.consumeClick()) {
                 config.setEnabled(!config.enabled());
@@ -42,6 +43,7 @@ public final class XrayLabClient implements ClientModInitializer {
                     );
                 }
             }
+            BlockOverlayRenderer.tick(client, config);
         });
     }
 
