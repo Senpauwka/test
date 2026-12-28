@@ -12,13 +12,15 @@ Build from this directory with `gradle build`.
 ## Current milestone
 - Client-only Fabric entrypoint and **X** keybind.
 - ON/OFF status message in the action bar.
-- Toggle preference is loaded at startup and saved to `.minecraft/config/xraylab.properties`.
-- Config read/write failures fall back safely and are reported to stderr.
+- Fabric adapter now compiles the shared loader-independent core directly.
+- Settings use the shared validated JSON model at `.minecraft/config/xraylab.json`.
+- Toggle state is persisted through `ConfigStore`; invalid or unreadable files fall back to safe defaults and are reported to stderr.
+- Shared block rules and render-distance/opacity validation are now available to the Fabric integration.
 
-This is still an integration smoke milestone, not a complete block overlay or finished Xray feature. It does not retrieve server-hidden block states.
+This is still a configuration/integration milestone, not a complete block overlay. The adapter does not request, infer, or reconstruct block states that the server has not sent to the client.
 
 ## Next
-- Verify this pinned target in CI.
-- Add a block-visualization renderer that consumes only block states already present on the client.
-- Connect the renderer to the shared block-rule/config model.
-- Add configuration UI and lifecycle tests.
+- Add the client-side visualization pass using the 1.21.11 Fabric world-render API.
+- Feed only client-observed block states through the shared block-rule model.
+- Add a small in-game settings screen and lifecycle cleanup.
+- Verify the artifact in an actual 1.21.11 Fabric client.
