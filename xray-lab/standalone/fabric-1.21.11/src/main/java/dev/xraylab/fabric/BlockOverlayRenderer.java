@@ -77,7 +77,7 @@ final class BlockOverlayRenderer {
         if (config == null || !config.enabled() || highlights.isEmpty()
             || client.level == null || client.player == null) return;
 
-        Vec3 camera = client.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = client.gameRenderer.getMainCamera().position();
         PoseStack matrices = context.matrices();
         matrices.pushPose();
         matrices.translate(-camera.x, -camera.y, -camera.z);
