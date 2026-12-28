@@ -50,6 +50,7 @@ final class BlockOverlayRenderer {
         int radiusSquared = radius * radius;
         BlockPos origin = BlockPos.containing(client.player.getX(), client.player.getY(), client.player.getZ());
         List<Highlight> found = new ArrayList<>();
+        List<BlockRule> rules = config.rules();
 
         for (int x = -radius; x <= radius && found.size() < MAX_HIGHLIGHTS; x++) {
             for (int y = -radius; y <= radius && found.size() < MAX_HIGHLIGHTS; y++) {
@@ -58,7 +59,7 @@ final class BlockOverlayRenderer {
                     BlockPos pos = origin.offset(x, y, z);
                     BlockState state = client.level.getBlockState(pos);
                     String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-                    for (BlockRule rule : config.rules()) {
+                    for (BlockRule rule : rules) {
                         if (rule.matches(blockId)) {
                             found.add(new Highlight(pos.immutable(), rule.argb()));
                             break;
