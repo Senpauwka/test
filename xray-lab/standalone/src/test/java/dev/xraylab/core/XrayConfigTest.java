@@ -28,7 +28,9 @@ class XrayConfigTest {
 
     @Test void rejectsInvalidPersistedConfig() throws Exception {
         var path = Files.createTempDirectory("xraylab-invalid").resolve("config.json");
-        Files.writeString(path, "{\\"schema\\":1,\\"enabled\\":true,\\"renderDistance\\":999,\\"opacity\\":0.5,\\"rules\\":[]}");
+        Files.writeString(path, """
+            {"schema":1,"enabled":true,"renderDistance":999,"opacity":0.5,"rules":[]}
+            """);
         assertThrows(java.io.IOException.class, () -> ConfigStore.load(path));
     }
 
